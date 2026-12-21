@@ -45,7 +45,6 @@ jobs:
           }
 
           $sdkRelease = Invoke-RestMethod -Headers $headers -Uri "https://api.github.com/repos/geode-sdk/geode/releases/tags/v6.1.0"
-          Write-Host "SDK v6.1.0 assets: $($sdkRelease.assets.name -join ', ')"
           $sdkAsset = $sdkRelease.assets | Where-Object { $_.name -match "win|windows|x64|win64" -and $_.name -match "\.zip$|\.7z$" } | Select-Object -First 1
           if ($sdkAsset) {
             $sdkZip = Join-Path $env:RUNNER_TEMP $sdkAsset.name
@@ -82,13 +81,25 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path ".\build" | Out-Null
           $bins = Get-ChildItem -Path "$env:GEODE_SDK\binaries" -Include *.lib,*.dll,*.pdb -Recurse -ErrorAction SilentlyContinue
-          Write-Host "Extracted binaries: $($bins.Name -join ', ')"
           $bins | Copy-Item -Destination ".\build" -Force
 
-          Write-Host "--- CMakeLists.txt around line 435 ---"
-          Get-Content "$env:GEODE_SDK\CMakeLists.txt" | Select-Object -Index (420..448)
+          $loaderLib = Get-ChildItem -Path "$env:GEODE_SDK\binaries" -Filter "Geode.lib" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $loaderLib) {
+            throw "Geode.lib не знайдено в $env:GEODE_SDK\binaries"
+          }
+          $loaderLibPath = $loaderLib.FullName.Replace('\', '/')
+          Write-Host "Using GEODE_PLATFORM_BIN_PATH=$loaderLibPath"
 
-          geode build --ninja -- -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_C_COMPILER_LAUNCHER= -DCMAKE_CXX_COMPILER_LAUNCHER=
+          Select-String -Path "$env:GEODE_SDK\CMakeLists.txt" -Pattern "GEODE_PLATFORM_BIN_PATH" | ForEach-Object {
+            Write-Host "CMake line $($_.LineNumber): $($_.Line.Trim())"
+          }
+
+          geode build --ninja -- `
+            -DCMAKE_C_COMPILER=clang `
+            -DCMAKE_CXX_COMPILER=clang++ `
+            -DCMAKE_C_COMPILER_LAUNCHER= `
+            -DCMAKE_CXX_COMPILER_LAUNCHER= `
+            -DGEODE_PLATFORM_BIN_PATH="$loaderLibPath"
 
       - name: Зберегти готовий файл мода
         uses: actions/upload-artifact@v4
