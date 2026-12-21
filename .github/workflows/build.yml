@@ -72,6 +72,22 @@ jobs:
             @{ "sdk-path" = $env:GEODE_SDK; "default-platform" = "Win64" } | ConvertTo-Json | Set-Content -Path $cfgPath -Encoding utf8
           }
 
+      - name: Оновити LLVM / Clang до 22+ (якщо доступно)
+        shell: pwsh
+        run: |
+          $clangVer = ""
+          if (Get-Command clang++ -ErrorAction SilentlyContinue) {
+            $clangVer = (& clang++ --version | Select-Object -First 1)
+            Write-Host "Current clang++: $clangVer"
+          }
+          if ($clangVer -notmatch "version (2[2-9]|[3-9][0-9])\.") {
+            winget install --id LLVM.LLVM --exact --silent --accept-package-agreements --accept-source-agreements 2>$null
+            $llvmBin = "C:\Program Files\LLVM\bin"
+            if (Test-Path "$llvmBin\clang++.exe") {
+              Write-Host "New clang++: $(& "$llvmBin\clang++.exe" --version | Select-Object -First 1)"
+            }
+          }
+
       - name: Зібрати мод (через Clang + Ninja)
         shell: pwsh
         env:
@@ -88,16 +104,22 @@ jobs:
           }
 
           $geodeBinPath = $binRoot.Replace('\', '/')
-          Write-Host "Using GEODE_BIN_PATH=$geodeBinPath"
-
           $env:GEODE_BIN_PATH = $geodeBinPath
 
+          $clangVer = (& "C:/Program Files/LLVM/bin/clang++.exe" --version | Select-Object -First 1)
+          $extraFlags = ""
+          if ($clangVer -notmatch "version (2[2-9]|[3-9][0-9])\.") {
+            Write-Host "Clang is still < 22, adding STL mismatch bypass flag for test build"
+            $extraFlags = "-D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH=ON"
+          }
+
           geode build --ninja -- `
-            -DCMAKE_C_COMPILER=clang `
-            -DCMAKE_CXX_COMPILER=clang++ `
+            -DCMAKE_C_COMPILER="C:/Program Files/LLVM/bin/clang.exe" `
+            -DCMAKE_CXX_COMPILER="C:/Program Files/LLVM/bin/clang++.exe" `
             -DCMAKE_C_COMPILER_LAUNCHER= `
             -DCMAKE_CXX_COMPILER_LAUNCHER= `
-            -DGEODE_BIN_PATH="$geodeBinPath"
+            -DGEODE_BIN_PATH="$geodeBinPath" `
+            -DCMAKE_CXX_FLAGS="$extraFlags"
 
       - name: Зберегти готовий файл мода
         uses: actions/upload-artifact@v4
