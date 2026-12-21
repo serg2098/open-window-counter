@@ -51,6 +51,8 @@ jobs:
             @{ "sdk-path" = $env:GEODE_SDK; "default-platform" = "Win64" } | ConvertTo-Json | Set-Content -Path $cfgPath -Encoding utf8
           }
 
+          geode sdk install-binaries
+
       - name: Зібрати мод (через Clang + Ninja)
         shell: pwsh
         env:
