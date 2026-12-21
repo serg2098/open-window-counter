@@ -44,12 +44,27 @@ jobs:
             git -C $env:GEODE_SDK submodule update --init --recursive
           }
 
+          # Мінімальний профіль для CLI у CI (якщо потрібен для sdk install-binaries)
+          $profileDir = "$env:LOCALAPPDATA\Geode"
+          New-Item -ItemType Directory -Force -Path $profileDir | Out-Null
+          $cfgPath = Join-Path $profileDir "config.json"
+          if (-not (Test-Path $cfgPath)) {
+            @{ "sdk-path" = $env:GEODE_SDK; "default-platform" = "Win64" } | ConvertTo-Json | Set-Content -Path $cfgPath -Encoding utf8
+          }
+
+          & $cliExe.FullName sdk install-binaries --platform Win64 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            & $cliExe.FullName sdk install-binaries
+          }
+
       - name: Зібрати мод (через Clang + Ninja)
         shell: pwsh
         env:
           GEODE_SDK: ${{ runner.temp }}\geode-sdk
+          CMAKE_C_COMPILER_LAUNCHER: ""
+          CMAKE_CXX_COMPILER_LAUNCHER: ""
         run: |
-          geode build --ninja -- -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
+          geode build --ninja -- -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_C_COMPILER_LAUNCHER= -DCMAKE_CXX_COMPILER_LAUNCHER=
 
       - name: Зберегти готовий файл мода
         uses: actions/upload-artifact@v4
