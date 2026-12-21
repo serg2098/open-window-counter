@@ -38,8 +38,10 @@ jobs:
           if (-not $cliExe) { throw "geode.exe не знайдено після розпакування." }
           Add-Content -Path $env:GITHUB_PATH -Value $cliExe.DirectoryName
 
-          & $cliExe.FullName config set sdk-path $env:GEODE_SDK
-          & $cliExe.FullName sdk install v6.1.0 --yes
+          if (-not (Test-Path "$env:GEODE_SDK\.git")) {
+            git clone --depth 1 --branch v6.1.0 --recursive https://github.com/geode-sdk/geode.git $env:GEODE_SDK
+          }
+          & $cliExe.FullName sdk install $env:GEODE_SDK
 
       - name: Зібрати мод (через Clang + Ninja)
         shell: pwsh
