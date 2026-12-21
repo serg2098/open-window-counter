@@ -73,7 +73,12 @@ void exportCurrentAttemptIfEnabled() {
 
     auto summary = g_analyzer.summary();
     auto format = Mod::get()->getSettingValue<std::string>("export-format");
-    auto exportDir = Mod::get()->getSaveDir().toStdPath() / "exports";
+    auto saveDirRes = Mod::get()->getSaveDir();
+    if (!saveDirRes) {
+        log::warn("Failed to get save dir: {}", saveDirRes.unwrapErr());
+        return;
+    }
+    auto exportDir = saveDirRes.unwrap().asStdPath() / "exports";
 
     auto nowEpoch = std::chrono::duration_cast<std::chrono::seconds>(
         std::chrono::system_clock::now().time_since_epoch()
@@ -123,7 +128,7 @@ $on_mod(Loaded) {
 class $modify(OWCBaseGameLayer, GJBaseGameLayer) {
     void processCommands(float dt, bool isHalfTick, bool isLastTick) {
         GJBaseGameLayer::processCommands(dt, isHalfTick, isLastTick);
-        if (PlayLayer::get() == this) {
+        if (static_cast<void*>(PlayLayer::get()) == static_cast<void*>(this)) {
             double warp = m_gameState.m_timeWarp;
             g_analyzer.onPhysicsTick(dt, warp);
         }
@@ -131,7 +136,7 @@ class $modify(OWCBaseGameLayer, GJBaseGameLayer) {
 
     void handleButton(bool down, int button, bool isPlayer1) {
         GJBaseGameLayer::handleButton(down, button, isPlayer1);
-        if (PlayLayer::get() != this) {
+        if (static_cast<void*>(PlayLayer::get()) != static_cast<void*>(this)) {
             return;
         }
 
