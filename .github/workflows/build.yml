@@ -3,13 +3,11 @@ name: Build Geode Mod
 on:
   push:
     branches: [ main ]
-  workflow_dispatch: # Дозволяє запускати збірку вручну кнопкою на сайті
+  workflow_dispatch:
 
 jobs:
   build-windows:
     runs-on: windows-latest
-    env:
-      GEODE_SDK: ${{ runner.temp }}\geode-sdk
 
     steps:
       - name: Завантажити код проєкту
@@ -22,6 +20,8 @@ jobs:
 
       - name: Зібрати мод (через Clang + Ninja)
         shell: pwsh
+        env:
+          GEODE_SDK: ${{ runner.temp }}\geode-sdk
         run: |
           geode build --ninja -- -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
 
