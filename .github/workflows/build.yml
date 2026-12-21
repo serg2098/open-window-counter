@@ -22,9 +22,13 @@ jobs:
           $cliDir = "$env:RUNNER_TEMP\geode-cli"
           New-Item -ItemType Directory -Force -Path $cliDir | Out-Null
 
-          $release = Invoke-RestMethod -Uri "https://api.github.com/repos/geode-sdk/cli/releases/latest"
-          $asset = $release.assets | Where-Object { $_.name -match "win.*64.*\.zip$|windows.*\.zip$" } | Select-Object -First 1
-          if (-not $asset) { throw "Не знайдено Windows-архів Geode CLI у релізах." }
+          $headers = @{ "User-Agent" = "geode-ci"; "Authorization" = "Bearer $env:GH_TOKEN" }
+          $release = Invoke-RestMethod -Headers $headers -Uri "https://api.github.com/repos/geode-sdk/cli/releases/latest"
+          $asset = $release.assets | Where-Object { $_.name -match "win.*\.zip$" } | Select-Object -First 1
+          if (-not $asset) {
+            Write-Host "Доступні файли в релізі: $($release.assets.name -join ', ')"
+            throw "Не знайдено Windows-архів Geode CLI у релізах."
+          }
 
           $zipPath = Join-Path $cliDir $asset.name
           Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $zipPath
@@ -34,7 +38,7 @@ jobs:
           if (-not $cliExe) { throw "geode.exe не знайдено після розпакування." }
           Add-Content -Path $env:GITHUB_PATH -Value $cliExe.DirectoryName
 
-          & $cliExe.FullName sdk set-path $env:GEODE_SDK 2>$null
+          & $cliExe.FullName config set sdk-path $env:GEODE_SDK
           & $cliExe.FullName sdk install v6.1.0 --yes
 
       - name: Зібрати мод (через Clang + Ninja)
