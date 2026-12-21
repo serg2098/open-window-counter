@@ -79,27 +79,25 @@ jobs:
           CMAKE_C_COMPILER_LAUNCHER: ""
           CMAKE_CXX_COMPILER_LAUNCHER: ""
         run: |
-          New-Item -ItemType Directory -Force -Path ".\build" | Out-Null
-          $bins = Get-ChildItem -Path "$env:GEODE_SDK\binaries" -Include *.lib,*.dll,*.pdb -Recurse -ErrorAction SilentlyContinue
-          $bins | Copy-Item -Destination ".\build" -Force
-
-          $loaderLib = Get-ChildItem -Path "$env:GEODE_SDK\binaries" -Filter "Geode.lib" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
-          if (-not $loaderLib) {
-            throw "Geode.lib не знайдено в $env:GEODE_SDK\binaries"
+          $binRoot = "$env:GEODE_SDK\bin"
+          foreach ($sub in @("6.1.0", "v6.1.0", "nightly")) {
+            $targetDir = Join-Path $binRoot $sub
+            New-Item -ItemType Directory -Force -Path $targetDir | Out-Null
+            Get-ChildItem -Path "$env:GEODE_SDK\binaries" -Include *.lib,*.dll,*.pdb -Recurse -ErrorAction SilentlyContinue |
+              Copy-Item -Destination $targetDir -Force
           }
-          $loaderLibPath = $loaderLib.FullName.Replace('\', '/')
-          Write-Host "Using GEODE_PLATFORM_BIN_PATH=$loaderLibPath"
 
-          Select-String -Path "$env:GEODE_SDK\CMakeLists.txt" -Pattern "GEODE_PLATFORM_BIN_PATH" | ForEach-Object {
-            Write-Host "CMake line $($_.LineNumber): $($_.Line.Trim())"
-          }
+          $geodeBinPath = $binRoot.Replace('\', '/')
+          Write-Host "Using GEODE_BIN_PATH=$geodeBinPath"
+
+          $env:GEODE_BIN_PATH = $geodeBinPath
 
           geode build --ninja -- `
             -DCMAKE_C_COMPILER=clang `
             -DCMAKE_CXX_COMPILER=clang++ `
             -DCMAKE_C_COMPILER_LAUNCHER= `
             -DCMAKE_CXX_COMPILER_LAUNCHER= `
-            -DGEODE_PLATFORM_BIN_PATH="$loaderLibPath"
+            -DGEODE_BIN_PATH="$geodeBinPath"
 
       - name: Зберегти готовий файл мода
         uses: actions/upload-artifact@v4
