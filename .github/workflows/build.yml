@@ -26,7 +26,7 @@ jobs:
           $release = Invoke-RestMethod -Headers $headers -Uri "https://api.github.com/repos/geode-sdk/cli/releases/latest"
           $asset = $release.assets | Where-Object { $_.name -match "win.*\.zip$" } | Select-Object -First 1
           if (-not $asset) {
-            Write-Host "Доступні файли в релізі: $($release.assets.name -join ', ')"
+            Write-Host "CLI assets: $($release.assets.name -join ', ')"
             throw "Не знайдено Windows-архів Geode CLI у релізах."
           }
 
@@ -45,13 +45,14 @@ jobs:
           }
 
           $sdkRelease = Invoke-RestMethod -Headers $headers -Uri "https://api.github.com/repos/geode-sdk/geode/releases/tags/v6.1.0"
-          $sdkAsset = $sdkRelease.assets | Where-Object { $_.name -match "win|windows" -and $_.name -match "\.zip$" } | Select-Object -First 1
+          Write-Host "SDK v6.1.0 assets: $($sdkRelease.assets.name -join ', ')"
+          $sdkAsset = $sdkRelease.assets | Where-Object { $_.name -match "win|windows|x64|win64" -and $_.name -match "\.zip$|\.7z$" } | Select-Object -First 1
           if ($sdkAsset) {
             $sdkZip = Join-Path $env:RUNNER_TEMP $sdkAsset.name
             Invoke-WebRequest -Uri $sdkAsset.browser_download_url -OutFile $sdkZip
-            Expand-Archive -Path $sdkZip -DestinationPath $env:GEODE_SDK -Force
-          } else {
-            Write-Host "SDK assets for v6.1.0: $($sdkRelease.assets.name -join ', ')"
+            if ($sdkAsset.name -match "\.zip$") {
+              Expand-Archive -Path $sdkZip -DestinationPath "$env:GEODE_SDK\binaries" -Force
+            }
           }
 
           $profileDir = "$env:LOCALAPPDATA\Geode"
@@ -68,6 +69,13 @@ jobs:
           CMAKE_C_COMPILER_LAUNCHER: ""
           CMAKE_CXX_COMPILER_LAUNCHER: ""
         run: |
+          $loaderLib = Get-ChildItem -Path $env:GEODE_SDK -Filter "Geode.lib" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($loaderLib) {
+            Write-Host "Found Geode.lib at: $($loaderLib.FullName)"
+          } else {
+            Write-Host "Geode.lib not found in GEODE_SDK yet."
+          }
+
           geode build --ninja -- -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_C_COMPILER_LAUNCHER= -DCMAKE_CXX_COMPILER_LAUNCHER=
 
       - name: Зберегти готовий файл мода
