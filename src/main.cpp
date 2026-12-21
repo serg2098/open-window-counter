@@ -73,12 +73,8 @@ void exportCurrentAttemptIfEnabled() {
 
     auto summary = g_analyzer.summary();
     auto format = Mod::get()->getSettingValue<std::string>("export-format");
-    auto saveDirRes = Mod::get()->getSaveDir();
-    if (!saveDirRes) {
-        log::warn("Failed to get save dir: {}", saveDirRes.unwrapErr());
-        return;
-    }
-    auto exportDir = saveDirRes.unwrap().asStdPath() / "exports";
+    auto saveDir = Mod::get()->getSaveDir();
+    auto exportDir = std::filesystem::path(saveDir.c_str()) / "exports";
 
     auto nowEpoch = std::chrono::duration_cast<std::chrono::seconds>(
         std::chrono::system_clock::now().time_since_epoch()
