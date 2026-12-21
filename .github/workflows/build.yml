@@ -44,17 +44,11 @@ jobs:
             git -C $env:GEODE_SDK submodule update --init --recursive
           }
 
-          # Мінімальний профіль для CLI у CI (якщо потрібен для sdk install-binaries)
           $profileDir = "$env:LOCALAPPDATA\Geode"
           New-Item -ItemType Directory -Force -Path $profileDir | Out-Null
           $cfgPath = Join-Path $profileDir "config.json"
           if (-not (Test-Path $cfgPath)) {
             @{ "sdk-path" = $env:GEODE_SDK; "default-platform" = "Win64" } | ConvertTo-Json | Set-Content -Path $cfgPath -Encoding utf8
-          }
-
-          & $cliExe.FullName sdk install-binaries --platform Win64 2>$null
-          if ($LASTEXITCODE -ne 0) {
-            & $cliExe.FullName sdk install-binaries
           }
 
       - name: Зібрати мод (через Clang + Ninja)
