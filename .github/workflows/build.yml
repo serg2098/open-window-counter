@@ -119,6 +119,7 @@ jobs:
             -DCMAKE_C_COMPILER_LAUNCHER= `
             -DCMAKE_CXX_COMPILER_LAUNCHER= `
             -DGEODE_BIN_PATH="$geodeBinPath" `
+            -DGEODE_DONT_INSTALL=ON `
             -DCMAKE_CXX_FLAGS="$extraFlags"
 
       - name: Зберегти готовий файл мода
