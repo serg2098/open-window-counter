@@ -44,6 +44,16 @@ jobs:
             git -C $env:GEODE_SDK submodule update --init --recursive
           }
 
+          $sdkRelease = Invoke-RestMethod -Headers $headers -Uri "https://api.github.com/repos/geode-sdk/geode/releases/tags/v6.1.0"
+          $sdkAsset = $sdkRelease.assets | Where-Object { $_.name -match "win|windows" -and $_.name -match "\.zip$" } | Select-Object -First 1
+          if ($sdkAsset) {
+            $sdkZip = Join-Path $env:RUNNER_TEMP $sdkAsset.name
+            Invoke-WebRequest -Uri $sdkAsset.browser_download_url -OutFile $sdkZip
+            Expand-Archive -Path $sdkZip -DestinationPath $env:GEODE_SDK -Force
+          } else {
+            Write-Host "SDK assets for v6.1.0: $($sdkRelease.assets.name -join ', ')"
+          }
+
           $profileDir = "$env:LOCALAPPDATA\Geode"
           New-Item -ItemType Directory -Force -Path $profileDir | Out-Null
           $cfgPath = Join-Path $profileDir "config.json"
