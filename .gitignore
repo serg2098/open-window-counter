@@ -1,0 +1,5 @@
+build/
+build-error.log
+*.log
+.vs/
+out/

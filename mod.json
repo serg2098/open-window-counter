@@ -1,0 +1,185 @@
+{
+    "geode": "6.1.0",
+    "gd": {
+        "win": "2.2091",
+        "android": "2.2091",
+        "mac": "2.2091",
+        "ios": "2.2091"
+    },
+    "id": "open.window-counter",
+    "name": "Open Window Counter",
+    "version": "v1.0.0",
+    "developer": "OpenWindowCounter Contributors",
+    "description": "Open-source frame window counter, input timing HUD overlay, and CSV/TSV/JSON telemetry logger with configurable TPS and CBF mode.",
+    "settings": {
+        "title-general": {
+            "type": "title",
+            "name": "General & Physics"
+        },
+        "enabled": {
+            "type": "bool",
+            "name": "Enable Overlay & Counter",
+            "description": "Show the live frame window counter overlay during gameplay.",
+            "default": true
+        },
+        "tps-preset": {
+            "type": "string",
+            "name": "Physics TPS Preset",
+            "description": "Target tick rate used to evaluate frame windows.",
+            "default": "240",
+            "one-of": [
+                "60",
+                "120",
+                "240",
+                "360",
+                "Custom"
+            ]
+        },
+        "custom-tps": {
+            "type": "float",
+            "name": "Custom TPS",
+            "description": "Custom physics tick rate (used when TPS Preset is set to Custom).",
+            "default": 240.0,
+            "min": 30.0,
+            "max": 2400.0
+        },
+        "cbf-mode": {
+            "type": "bool",
+            "name": "CBF Sub-Frame Precision",
+            "description": "Measure sub-frame click offsets in milliseconds and fractional frames.",
+            "default": false
+        },
+        "count-releases": {
+            "type": "bool",
+            "name": "Count Releases",
+            "description": "Track both button presses and button releases in input statistics.",
+            "default": true
+        },
+        "title-overlay": {
+            "type": "title",
+            "name": "Overlay Appearance"
+        },
+        "display-format": {
+            "type": "string",
+            "name": "Display Format",
+            "description": "Choose how much detail is shown in the in-game HUD overlay.",
+            "default": "Full",
+            "one-of": [
+                "Full",
+                "Compact",
+                "Minimal"
+            ]
+        },
+        "window-unit": {
+            "type": "string",
+            "name": "Window Unit",
+            "description": "Display timing windows in frames, milliseconds, or both.",
+            "default": "Both",
+            "one-of": [
+                "Frames",
+                "Milliseconds",
+                "Both"
+            ]
+        },
+        "overlay-x": {
+            "type": "float",
+            "name": "Overlay X Position",
+            "description": "Normalized horizontal screen position (0.0 = left, 1.0 = right).",
+            "default": 0.02,
+            "min": 0.0,
+            "max": 1.0,
+            "control": {
+                "slider": true
+            }
+        },
+        "overlay-y": {
+            "type": "float",
+            "name": "Overlay Y Position",
+            "description": "Normalized vertical screen position (0.0 = bottom, 1.0 = top).",
+            "default": 0.94,
+            "min": 0.0,
+            "max": 1.0,
+            "control": {
+                "slider": true
+            }
+        },
+        "overlay-scale": {
+            "type": "float",
+            "name": "Overlay Scale",
+            "description": "Scale factor for the counter overlay.",
+            "default": 0.75,
+            "min": 0.3,
+            "max": 2.5,
+            "control": {
+                "slider": true
+            }
+        },
+        "overlay-opacity": {
+            "type": "float",
+            "name": "Background Opacity",
+            "description": "Opacity of the overlay backdrop panel.",
+            "default": 0.75,
+            "min": 0.0,
+            "max": 1.0,
+            "control": {
+                "slider": true
+            }
+        },
+        "title-colors": {
+            "type": "title",
+            "name": "Window Color Coding"
+        },
+        "color-1f": {
+            "type": "color",
+            "name": "1-Frame Color",
+            "description": "Highlight color for 1-frame (<= 1.0f) windows.",
+            "default": "#fe604e"
+        },
+        "color-2f": {
+            "type": "color",
+            "name": "2-Frame Color",
+            "description": "Highlight color for 2-frame windows.",
+            "default": "#feb349"
+        },
+        "color-3f": {
+            "type": "color",
+            "name": "3-Frame Color",
+            "description": "Highlight color for 3-frame windows.",
+            "default": "#fdf573"
+        },
+        "color-4f": {
+            "type": "color",
+            "name": "4-Frame Color",
+            "description": "Highlight color for 4-frame windows.",
+            "default": "#fdfdfd"
+        },
+        "color-wide": {
+            "type": "color",
+            "name": "Wide Window Color (5f+)",
+            "description": "Highlight color for wider windows (5+ frames).",
+            "default": "#83eb89"
+        },
+        "title-export": {
+            "type": "title",
+            "name": "Logging & Export"
+        },
+        "auto-export": {
+            "type": "bool",
+            "name": "Auto-Export Attempt Logs",
+            "description": "Automatically export input window logs when completing or exiting a level.",
+            "default": true
+        },
+        "export-format": {
+            "type": "string",
+            "name": "Export Format",
+            "description": "Output format for exported timing logs.",
+            "default": "CSV",
+            "one-of": [
+                "CSV",
+                "TSV",
+                "JSON",
+                "All"
+            ]
+        }
+    }
+}

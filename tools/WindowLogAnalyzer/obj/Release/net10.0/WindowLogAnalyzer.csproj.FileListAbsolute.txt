@@ -1,0 +1,14 @@
+C:\Users\sergu\OneDrive\Desktop\12333\open-window-counter\tools\WindowLogAnalyzer\bin\Release\net10.0\WindowLogAnalyzer.exe
+C:\Users\sergu\OneDrive\Desktop\12333\open-window-counter\tools\WindowLogAnalyzer\bin\Release\net10.0\WindowLogAnalyzer.deps.json
+C:\Users\sergu\OneDrive\Desktop\12333\open-window-counter\tools\WindowLogAnalyzer\bin\Release\net10.0\WindowLogAnalyzer.runtimeconfig.json
+C:\Users\sergu\OneDrive\Desktop\12333\open-window-counter\tools\WindowLogAnalyzer\bin\Release\net10.0\WindowLogAnalyzer.dll
+C:\Users\sergu\OneDrive\Desktop\12333\open-window-counter\tools\WindowLogAnalyzer\bin\Release\net10.0\WindowLogAnalyzer.pdb
+C:\Users\sergu\OneDrive\Desktop\12333\open-window-counter\tools\WindowLogAnalyzer\obj\Release\net10.0\WindowLogAnalyzer.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\sergu\OneDrive\Desktop\12333\open-window-counter\tools\WindowLogAnalyzer\obj\Release\net10.0\WindowLogAnalyzer.AssemblyInfoInputs.cache
+C:\Users\sergu\OneDrive\Desktop\12333\open-window-counter\tools\WindowLogAnalyzer\obj\Release\net10.0\WindowLogAnalyzer.AssemblyInfo.cs
+C:\Users\sergu\OneDrive\Desktop\12333\open-window-counter\tools\WindowLogAnalyzer\obj\Release\net10.0\WindowLogAnalyzer.csproj.CoreCompileInputs.cache
+C:\Users\sergu\OneDrive\Desktop\12333\open-window-counter\tools\WindowLogAnalyzer\obj\Release\net10.0\WindowLogAnalyzer.dll
+C:\Users\sergu\OneDrive\Desktop\12333\open-window-counter\tools\WindowLogAnalyzer\obj\Release\net10.0\refint\WindowLogAnalyzer.dll
+C:\Users\sergu\OneDrive\Desktop\12333\open-window-counter\tools\WindowLogAnalyzer\obj\Release\net10.0\WindowLogAnalyzer.pdb
+C:\Users\sergu\OneDrive\Desktop\12333\open-window-counter\tools\WindowLogAnalyzer\obj\Release\net10.0\WindowLogAnalyzer.genruntimeconfig.cache
+C:\Users\sergu\OneDrive\Desktop\12333\open-window-counter\tools\WindowLogAnalyzer\obj\Release\net10.0\ref\WindowLogAnalyzer.dll

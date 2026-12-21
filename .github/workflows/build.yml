@@ -1,0 +1,32 @@
+name: Build Geode Mod
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch: # Дозволяє запускати збірку вручну кнопкою на сайті
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    env:
+      GEODE_SDK: ${{ runner.temp }}\geode-sdk
+
+    steps:
+      - name: Завантажити код проєкту
+        uses: actions/checkout@v4
+
+      - name: Встановити Geode CLI та SDK v6.1.0
+        uses: geode-sdk/setup-geode@v1
+        with:
+          sdk-version: v6.1.0
+
+      - name: Зібрати мод (через Clang + Ninja)
+        shell: pwsh
+        run: |
+          geode build --ninja -- -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
+
+      - name: Зберегти готовий файл мода
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-window-counter-mod
+          path: build/*.geode
