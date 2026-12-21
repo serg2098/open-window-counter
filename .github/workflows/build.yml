@@ -51,7 +51,18 @@ jobs:
             $sdkZip = Join-Path $env:RUNNER_TEMP $sdkAsset.name
             Invoke-WebRequest -Uri $sdkAsset.browser_download_url -OutFile $sdkZip
             if ($sdkAsset.name -match "\.zip$") {
-              Expand-Archive -Path $sdkZip -DestinationPath "$env:GEODE_SDK\binaries" -Force
+              $binExtract = "$env:GEODE_SDK\binaries"
+              Expand-Archive -Path $sdkZip -DestinationPath $binExtract -Force
+
+              $nested = Get-ChildItem -Path $binExtract -Directory | Select-Object -First 1
+              $srcBin = if ($nested -and (Get-ChildItem -Path $nested.FullName -Filter "*.lib" -Recurse -ErrorAction SilentlyContinue)) { $nested.FullName } else { $binExtract }
+
+              Get-ChildItem -Path $srcBin -File -Recurse | ForEach-Object {
+                $rel = $_.FullName.Substring($srcBin.Length).TrimStart('\','/')
+                $dest = Join-Path $env:GEODE_SDK $rel
+                New-Item -ItemType Directory -Force -Path (Split-Path $dest) | Out-Null
+                Copy-Item -Path $_.FullName -Destination $dest -Force
+              }
             }
           }
 
@@ -69,12 +80,13 @@ jobs:
           CMAKE_C_COMPILER_LAUNCHER: ""
           CMAKE_CXX_COMPILER_LAUNCHER: ""
         run: |
-          $loaderLib = Get-ChildItem -Path $env:GEODE_SDK -Filter "Geode.lib" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
-          if ($loaderLib) {
-            Write-Host "Found Geode.lib at: $($loaderLib.FullName)"
-          } else {
-            Write-Host "Geode.lib not found in GEODE_SDK yet."
-          }
+          New-Item -ItemType Directory -Force -Path ".\build" | Out-Null
+          $bins = Get-ChildItem -Path "$env:GEODE_SDK\binaries" -Include *.lib,*.dll,*.pdb -Recurse -ErrorAction SilentlyContinue
+          Write-Host "Extracted binaries: $($bins.Name -join ', ')"
+          $bins | Copy-Item -Destination ".\build" -Force
+
+          Write-Host "--- CMakeLists.txt around line 435 ---"
+          Get-Content "$env:GEODE_SDK\CMakeLists.txt" | Select-Object -Index (420..448)
 
           geode build --ninja -- -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_C_COMPILER_LAUNCHER= -DCMAKE_CXX_COMPILER_LAUNCHER=
 
