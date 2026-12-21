@@ -40,8 +40,9 @@ jobs:
 
           if (-not (Test-Path "$env:GEODE_SDK\.git")) {
             git clone --depth 1 --branch v6.1.0 --recursive https://github.com/geode-sdk/geode.git $env:GEODE_SDK
+          } else {
+            git -C $env:GEODE_SDK submodule update --init --recursive
           }
-          & $cliExe.FullName sdk install $env:GEODE_SDK
 
       - name: Зібрати мод (через Clang + Ninja)
         shell: pwsh
